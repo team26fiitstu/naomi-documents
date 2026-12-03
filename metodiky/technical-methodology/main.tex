@@ -545,7 +545,7 @@ The author shall:
 
 \subsection{Reviewer responsibilities}
 
-Each PR requires two approvals from two distinct reviewers other
+The standard review requires two approvals from two distinct reviewers other
 than the author: one from the team lead (or the deputy team lead
 when the lead is unavailable), and one from a team member with
 knowledge relevant to the change.
@@ -582,7 +582,7 @@ Review comments should identify the issue and a suggested direction. The reviewe
 
 Every change must go through a PR. Direct pushes to the integration branch are blocked.
 
-Except for the explicit urgent-fix and publication PR exceptions,
+Outside the urgent-fix exception and the website rules in Section~5,
 each PR requires \textbf{two approvals from two distinct reviewers}:
 one from the team lead (or the deputy team lead when the lead is
 unavailable), and one from another team member with knowledge
@@ -640,17 +640,23 @@ Edit the LaTeX source files in the corresponding GitHub directory and submit cha
 
 On each pull request, GitHub Actions compiles every categorized \LaTeX{} project and produces a review artifact containing the PDFs and \texttt{documents.json}. It places these outputs into a temporary website checkout, checks the links, and builds the website. A failed compilation or site build blocks publication.
 
-After the reviewed change reaches the integration branch of \texttt{naomi-documents}, the publication workflow must prepare the generated PDFs and index on a separate branch in the website repository and open or update a PR.
+When a PR is merged into \texttt{main} in \texttt{naomi-documents},
+GitHub Actions rebuilds the PDFs and \texttt{documents.json}. If they differ
+from the files on the website's \texttt{main} branch, the workflow opens or
+updates one publication PR in \texttt{team26fiitstu.github.io}. Its description
+links to the latest merged source PR and identifies its author. When a later
+source PR is merged before publication, the workflow refreshes that link and
+author in the open publication PR.
 
-\textbf{Publication PR exception:}
-Generated publication PRs in \texttt{team26fiitstu.github.io}
-do not require review or approvals. After the site build check
-passes, the author of the original \texttt{naomi-documents} PR
-merges the corresponding publication PR.
-
-The current publication workflow still pushes directly to the
-website repository. Switching it to generate publication PRs
-requires a separate task.
+The author of the latest source PR listed there merges the publication PR
+after the website's
+\textbf{Validate website / build} check passes. The workflow waits for that
+check and leaves the PR open. The website ruleset waives approvals for PRs
+whose changes are limited to \texttt{public/docs/} and
+\texttt{public/documents.json}. This exception applies to every PR limited
+to these paths. A PR that touches any other website file requires one
+approval from the \texttt{website-codeowners} team, including when it also
+updates documents. Both kinds of PR must pass the website build check.
 
 After the publication PR is merged, the website's workflow deploys the new version. Verify the PDF artifact during review and check the published links after deployment. A bad publication can be rolled back through a revert PR.
 

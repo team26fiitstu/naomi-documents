@@ -353,6 +353,8 @@
 
 This handbook defines how the NAOMI team works with the physical NAO robot: who is responsible, which movement limits apply, how a movement is stopped, how the robot and the lab are shared, and how each physical test is recorded. It implements the robot-testing requirements of the \emph{Technical Methodology} and the \emph{Version Control Methodology}. Tests on Choregraphe's virtual robot are not covered, but every new movement is tried there first (Section~\ref{sec:limits}).
 
+\textbf{Robot:} NAO6 (NAO V6) with NAOqi 2.8.7.8, controlled with Choregraphe 2.8.8. If the robot or its software is changed or updated, record the new version in the test record and review this handbook.
+
 \section{Roles and responsibilities}
 \label{sec:roles}
 
@@ -362,7 +364,7 @@ This handbook defines how the NAOMI team works with the physical NAO robot: who 
 \textcolor{white}{\bfseries Role} &
 \textcolor{white}{\bfseries Responsibility} \\
 Responsible team member (\robotresponsible) & Owns this handbook and the movement limits. Agrees every robot session in advance. Approves exceptions to the limits and changes to robot settings. Reviews pull requests that change robot motion or safety behaviour. Decides whether testing may continue after an incident. Resolves robot access and lab questions with the supervisor or the Product Owner. \\
-Operator & Runs the services and sends commands to the robot. Watches the robot and the temperature log, and stops the movement when a stop condition occurs. Writes the test record. \\
+Operator & Runs the services and sends commands to the robot. Watches the robot and the Robot page of the web app (Section~\ref{sec:temperature}), and stops the movement when a stop condition occurs. Runs the temperature log and writes the test record. \\
 Spotter & Stands next to the robot with hands free and ready to catch it. Has no other task during the movement. \\
 \arrayrulecolor{naomiTableRule}\bottomrule[1pt]
 \end{tabularx}
@@ -403,21 +405,44 @@ The limits below are conservative initial values. They apply until robot stabili
 \textcolor{white}{\bfseries Limit} \\
 Surface & Flat, non-slippery floor only. The robot never moves on a table or another raised surface. \\
 Clear zone & At least 0.5\,m around the robot free of people (except the spotter), objects, and cables. \\
-Battery & At least 30\,\% before starting a movement. Below 30\,\%, stop and charge the robot. \\
+Battery & At least 30\,\% before starting a movement, as shown on the Robot page of the web app. Below 30\,\%, stop and charge the robot. \\
 New movements & Every new or changed exercise or choreography runs first on Choregraphe's virtual robot. Its first run on the physical robot is done with the spotter's hands close to the robot. \\
 Legs & Leg joints (hip, knee, and ankle) stay at the values of the \texttt{Stand} posture. The current \texttt{setPose} endpoint sends all 22 joint angles, including the legs, so check the leg values of every frame before a run. Exercises that move the legs require explicit agreement of the responsible team member and a spotter holding the robot. \\
 Speed & Do not shorten the time of a pose transition below the current 3\,s per pose. \\
 Session length & At most 30 minutes of continuous operation. After that, switch the robot off for at least 10 minutes to let the joints cool down before the next run. \\
-Temperature & Run the joint temperature log during every movement test. At the start of the session, review a snapshot from \texttt{GET /temperature} and do not start if any joint reports a temperature status greater than 0 or looks overheated. If a status greater than 0 is noticed later, stop the movement (Section~\ref{sec:stop}) and let the robot cool down. Live temperature monitoring during a run is not implemented yet (Section~\ref{sec:missing}). \\
+Temperature & During every movement test, keep the Robot page of the web app open in a separate browser window and run the joint temperature log (Section~\ref{sec:temperature}). Do not start if any joint is red or looks overheated. If a joint turns red during a run, stop the movement (Section~\ref{sec:stop}) and let the robot cool down. An orange joint is warming up: watch it and plan a pause before it turns red. \\
 Fall manager and Autonomous Life & Keep the state agreed with the responsible team member. Turn either of them on or off only with their agreement and record the state in the test record. \\
 \arrayrulecolor{naomiTableRule}\bottomrule[1pt]
 \end{tabularx}
 \end{naomitable}
 
+\subsection{Temperature monitoring}
+\label{sec:temperature}
+
+The \emph{Robot} page of the web app (menu item \emph{Robot}) reads the temperature and the temperature status of every joint from \texttt{naoRobotAPI} every 2\,s. It colours each joint on a drawing of NAO and in a table of all joints:
+
+\begin{naomitable}{Joint colours on the Robot page}{tab:temperature}
+\begin{tabularx}{\textwidth}{L{2.6cm} Y Y}
+\rowcolor{naomiTableHeader}
+\textcolor{white}{\bfseries Colour} &
+\textcolor{white}{\bfseries Meaning} &
+\textcolor{white}{\bfseries Action} \\
+Red (Horúci) & NAO reports a temperature status greater than 0, or the joint reaches 70\,\textdegree{}C. NAO overheats at about 80\,\textdegree{}C. & Stop condition: stop the movement (Section~\ref{sec:stop}) and let the robot cool down. \\
+Orange (Teplý) & The joint reaches 60\,\textdegree{}C. & Watch the joint and plan a pause before it turns red. \\
+Green (V norme) & Below 60\,\textdegree{}C. & None. \\
+Grey (Bez údajov) & The robot reports no temperature (Choregraphe's virtual robot) or is unreachable. & On the physical robot, check the connection before any movement. \\
+\arrayrulecolor{naomiTableRule}\bottomrule[1pt]
+\end{tabularx}
+\end{naomitable}
+
+Red joints are also listed in an alert at the top of the page, and the browser tab title then starts with \enquote{(!) Prehriaty kĺb}. Open the page in a separate browser window next to the page that runs the exercise or choreography, so that both stay visible: browsers update background tabs much less often. When the robot is unreachable, the page shows \enquote{Nedostupný} and the last values greyed out; do not move the robot until the connection is back.
+
+The \emph{Záznam teplôt} panel on the same page starts the joint temperature log with a label, stops it, downloads its CSV file and summary, and deletes saved logs. Delete a log only after its files are attached to the Jira issue (Section~\ref{sec:records}); a deleted log cannot be restored. The same operations remain available as \texttt{naoRobotAPI} endpoints (\texttt{POST /temperature/log/start} and \texttt{POST /temperature/log/stop}). The 60\,\textdegree{}C and 70\,\textdegree{}C thresholds are initial values like the other limits in this section.
+
 \section{Stop procedure}
 \label{sec:stop}
 
-Stop the movement immediately when the robot loses balance or tilts, moves unexpectedly, reports a joint temperature status greater than 0, makes an unusual mechanical noise, smells of heat, when somebody enters the clear zone, or when the operator or spotter is unsure that the movement is safe. Either the operator or the spotter may call \enquote{Stop}; the other person never argues before acting.
+Stop the movement immediately when the robot loses balance or tilts, moves unexpectedly, shows a red joint on the Robot page (Section~\ref{sec:temperature}), makes an unusual mechanical noise, smells of heat, when somebody enters the clear zone, or when the operator or spotter is unsure that the movement is safe. Either the operator or the spotter may call \enquote{Stop}; the other person never argues before acting.
 
 \begin{naomitable}{Stop levels}{tab:stop}
 \begin{tabularx}{\textwidth}{L{2.6cm} L{3.6cm} Y}
@@ -425,30 +450,66 @@ Stop the movement immediately when the robot loses balance or tilts, moves unexp
 \textcolor{white}{\bfseries Level} &
 \textcolor{white}{\bfseries When} &
 \textcolor{white}{\bfseries Action} \\
-L1 Stop commands & The robot is stable, but the test must end (temperature status, wrong behaviour, time limit). & Stop only the service that sends exercise poses: in the root of the \texttt{naoMicroservices} repository run \texttt{docker compose -f docker-compose.dev.yml stop translatorapi}. When the services run without Docker, press Ctrl+C in the terminal that runs the translator. Keep \texttt{naorobotapi} running so that the temperature log can be stopped. The pose that is already being executed still finishes, which takes up to 3\,s. Then continue with L2. \\
+L1 Stop commands & The robot is stable, but the test must end (red joint, wrong behaviour, time limit). & Stop only the service that sends exercise poses: in the root of the \texttt{naoMicroservices} repository run \texttt{docker compose -f docker-compose.dev.yml stop translatorapi}. When the services run without Docker, press Ctrl+C in the terminal that runs the translator. Keep \texttt{naorobotapi} running so that the temperature log can be stopped. The pose that is already being executed still finishes, which takes up to 3\,s. Then continue with L2. \\
 L2 Rest & After L1, or when the robot must stop holding its posture. & Use the \textbf{Rest} button in Choregraphe connected to the robot. The robot moves to a safe resting posture and switches its motors off. The spotter stays ready to support it. \\
 L3 Catch & The robot is falling, is about to fall, or L1 and L2 are too slow. & The spotter catches the robot by its torso and lowers it into a stable, safe position (sitting or lying on the floor). Do not hold it by the arms, and keep fingers away from joints. The operator then performs L1 and L2. \\
 \arrayrulecolor{naomiTableRule}\bottomrule[1pt]
 \end{tabularx}
 \end{naomitable}
 
-The robot model and the NAOqi version are not yet confirmed, so the behaviour of the chest button has not been verified. At the first session with the robot, the responsible team member checks what pressing the chest button does on this robot and adds the result to this section. Until then, do not rely on the chest button as a stop method.
-
 After any stop at level L2 or L3, inspect the robot for damage, record the stop in the test record, and do not continue until the responsible team member agrees.
 
-After the robot is safe, stop the temperature log with \texttt{POST /temperature/log/stop} on \texttt{naoRobotAPI}, so that its summary is written, and attach the CSV file and the summary to the Jira issue. Do not stop \texttt{naorobotapi} or the whole stack (\texttt{docker compose down}) before the log is stopped: the running log is kept in memory, so after a restart only the CSV file up to that moment remains and no summary is written. If that happens anyway, attach the CSV file and note the missing summary in the test record.
+After the robot is safe, stop the temperature log with \emph{Zastaviť} in the \emph{Záznam teplôt} panel of the Robot page (or \texttt{POST /temperature/log/stop} on \texttt{naoRobotAPI}), so that its summary is written, and attach the CSV file and the summary, downloaded from the same panel, to the Jira issue. Do not stop \texttt{naorobotapi} or the whole stack (\texttt{docker compose down}) before the log is stopped: the running log is kept in memory, so after a restart only the CSV file up to that moment remains and no summary is written. If that happens anyway, attach the CSV file and note the missing summary in the test record.
+
+\subsection{Chest button}
+\label{sec:chestbutton}
+
+The chest button of a running NAO6 behaves as described in the manufacturer's \href{https://maxtronics.com/en/nao-robot-user-guide/}{NAO6 user guide}. All actions except the emergency switch-off were checked on our robot (see below):
+
+\begin{naomitable}{Chest button actions (robot switched on)}{tab:chestbutton}
+\begin{tabularx}{\textwidth}{L{3.6cm} Y}
+\rowcolor{naomiTableHeader}
+\textcolor{white}{\bfseries Press} &
+\textcolor{white}{\bfseries Action} \\
+Once & The robot says its name and IP address. \\
+Twice & Switches Autonomous Life on or off. When it is switched off, the robot goes to its resting posture and turns the stiffness of its motors off. When it is switched on, the robot turns the stiffness on, stands up, and resumes its activities. \\
+Hold for about 3\,s & Shuts the robot down. \\
+Hold for about 8\,s & Emergency switch-off. The motors turn off immediately and the robot may fall. Not tested on our robot. \\
+\arrayrulecolor{naomiTableRule}\bottomrule[1pt]
+\end{tabularx}
+\end{naomitable}
+
+\textbf{Use as a stop method.} The chest button is not part of the stop procedure:
+
+\begin{itemize}
+\item A double press does not stop an exercise running from the system. On our robot it switched Autonomous Life on, and the robot kept executing the exercise while Autonomous Life was active; the system reported no error. Never press the chest button during a run.
+\item A double press only puts the robot into rest when Autonomous Life is on. During tests Autonomous Life is usually off, and a double press then switches it on, which stiffens the motors and makes the robot stand up and move.
+\item Holding the button turns the motors off; with the emergency switch-off the robot may fall. It is slower than L2 and gives no control over the posture.
+\end{itemize}
+
+Use L2 (Rest in Choregraphe) and L3 instead. Use the 8-second emergency switch-off only when Choregraphe cannot reach the robot and the robot keeps moving, and only while the spotter holds the robot as in L3.
+
+\textbf{Checked on the robot.} On 2 December 2026 the responsible team member checked the chest button on our robot (NAOqi 2.8.7.8), with the robot in the clear zone and the spotter present. The physical test record is in the Jira issue SCRUM-112.
+
+\begin{itemize}
+\item Single press: the robot said its name and IP address.
+\item Double press with Autonomous Life off: Autonomous Life switched on, the robot stood up and started following the operator with its gaze. Another double press switched Autonomous Life off, and the robot went to its resting posture.
+\item Double press while an exercise was running from the system: Autonomous Life switched on, and the robot continued the exercise. The movement did not stop, and the system reported no error.
+\item Hold for about 3\,s: the robot went to its resting posture and shut down.
+\end{itemize}
+
+The 8-second emergency switch-off is not tested deliberately.
 
 \subsection{Not implemented yet}
 \label{sec:missing}
 
-The current system does not support stopping and monitoring properly. Until the following parts exist, the procedures above are temporary workarounds:
+The current system does not support stopping properly. Until the following part exists, the procedure above is a temporary workaround:
 
 \begin{itemize}
 \item \textbf{Stop control.} The user interface has no stop button, and no endpoint interrupts a running exercise or sends the robot to rest. L1 therefore stops the translator service, which only prevents the next pose; L2 and L3 are the actual stop methods. A stop endpoint and a stop button in the user interface are needed.
-\item \textbf{Temperature monitoring.} The temperature log only records data and does not alert anyone during a run. For now, the operator reviews a temperature snapshot at the start of the session. A script that shows joint temperatures and status during a run, and a temperature view in the user interface, are needed.
 \end{itemize}
 
-This section is updated when these parts are implemented.
+Temperature monitoring during a run is available on the Robot page (Section~\ref{sec:temperature}). This section is updated when the stop control is implemented.
 
 \section{Running a physical test session}
 \label{sec:session}
@@ -459,19 +520,20 @@ This section is updated when these parts are implemented.
 \item[$\square$] Agree the session in advance with the responsible team member: date, participants, and purpose.
 \item[$\square$] Prepare the test scenario: exercise or choreography, settings, expected result, and what to observe.
 \item[$\square$] Identify the software state: the repository and a tag or the full commit SHA. Use only reviewed code or a branch named in the Jira issue.
-\item[$\square$] Check the robot: visible damage, battery level, joint temperature status (for example with \texttt{GET /temperature}), and whether anything looks suspicious. Check the fall manager and Autonomous Life state.
+\item[$\square$] Open the Robot page of the web app in a separate browser window (Section~\ref{sec:temperature}) and check that it shows the robot as connected.
+\item[$\square$] Check the robot: visible damage, the battery level and the joint colours on the Robot page, and whether anything looks suspicious. Check the fall manager and Autonomous Life state.
 \item[$\square$] Prepare the floor and the clear zone. Assign the operator and the spotter.
-\item[$\square$] Start the joint temperature log (\texttt{POST /temperature/log/start}) with a label that names the scenario.
+\item[$\square$] Start the joint temperature log in the \emph{Záznam teplôt} panel of the Robot page with a label that names the scenario.
 \end{itemize}
 
 \subsection{During the session}
 
-Follow the limits in Section~\ref{sec:limits}. The operator watches the robot and the elapsed time. Write down unexpected observations immediately; they are easy to forget after the session.
+Follow the limits in Section~\ref{sec:limits}. The operator watches the robot, the Robot page, and the elapsed time. Write down unexpected observations immediately; they are easy to forget after the session.
 
 \subsection{After the session}
 
 \begin{itemize}
-\item[$\square$] Stop the temperature log (\texttt{POST /temperature/log/stop}) and keep the CSV file and the summary.
+\item[$\square$] Stop the temperature log in the \emph{Záznam teplôt} panel and download the CSV file and the summary.
 \item[$\square$] Put the robot into rest and switch it off.
 \item[$\square$] Restore any robot setting changed during the session, unless the responsible team member decided otherwise.
 \item[$\square$] Write the test record (Section~\ref{sec:records}) on the same day.
@@ -489,7 +551,7 @@ Because others may have used the robot, do not assume its state:
 
 \begin{itemize}
 \item Check the robot for visible damage, loose parts, and unusual noise.
-\item Check the battery level and the joint temperature status. If the robot is warm or the time since its last use is unknown, record it in the test record; a warm robot distorts temperature and stability results.
+\item Check the battery level and the joint colours on the Robot page. If the robot is warm or the time since its last use is unknown, record it in the test record; a warm robot distorts temperature and stability results.
 \item Check that the network settings, the fall manager, Autonomous Life, and installed behaviours match the state expected by the team. Do not change or delete settings and behaviours that belong to other users; report differences to the responsible team member.
 \item If the robot is damaged or behaves strangely, do not run tests. Inform the responsible team member, who informs the supervisor.
 \end{itemize}
@@ -510,7 +572,7 @@ Because others may have used the robot, do not assume its state:
 \section{Incidents}
 \label{sec:incidents}
 
-An incident is a fall or near fall, an unexpected movement, a joint temperature status greater than 0, damage to the robot or lab equipment, an injury, or any situation in which the stop procedure was needed. A near miss also counts.
+An incident is a fall or near fall, an unexpected movement, a red joint (Section~\ref{sec:temperature}), damage to the robot or lab equipment, an injury, or any situation in which the stop procedure was needed. A near miss also counts.
 
 For every incident:
 
@@ -546,8 +608,8 @@ Every physical test session is recorded, including aborted sessions and sessions
 \textcolor{white}{\bfseries Content} \\
 Date and time & Date, start and end time of the session. \\
 People & Operator and spotter. \\
-Robot & Robot name or ID and NAOqi version. \\
-Robot state & Battery level; starting temperature check (any overheated joint or temperature status greater than 0, or whether something looks suspicious); time since the last use, or \enquote{unknown}; fall manager and Autonomous Life state. \\
+Robot & Robot name or ID and NAOqi version, both shown on the Robot page. \\
+Robot state & Battery level; starting temperature check (any red or orange joint on the Robot page, or whether something looks suspicious); time since the last use, or \enquote{unknown}; fall manager and Autonomous Life state. \\
 Software & Repository and tag or full commit SHA; the \texttt{.env} profile without secrets, when relevant. \\
 Scenario & Exercise or choreography and its settings (for example repetitions). \\
 Result & Pass, fail, or partial, with a short description of what was observed. \\
@@ -584,6 +646,6 @@ Incidents and follow-up:
 
 \section{Maintaining this handbook}
 
-Changes are made through a pull request in the \texttt{naomi-documents} repository and approved by the responsible team member. Review the handbook when experiments establish measured limits, when the robot model or NAOqi version is confirmed, when a stop endpoint is added to the system, and after a serious incident.
+Changes are made through a pull request in the \texttt{naomi-documents} repository and approved by the responsible team member. Review the handbook when experiments establish measured limits, when the robot or its NAOqi version changes, when a stop endpoint is added to the system, and after a serious incident.
 
 \end{document}
