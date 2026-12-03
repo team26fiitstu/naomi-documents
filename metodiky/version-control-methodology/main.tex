@@ -453,7 +453,7 @@ This document defines how the team records, reviews, integrates, and identifies 
 
 \item The \texttt{master} branch is the integration branch of \texttt{naoMicroservices}. Apply the same workflow to any additional NAO repository, using its agreed integration branch.
 
-\item Every change must go through a Pull Request (PR). Direct pushes to the integration branch are blocked. GitHub branch protection or a ruleset must require two approvals, including at least one approval from a code owner of the repository, and all required checks. The urgent-fix exception is defined in Section~5.
+\item Every change must go through a Pull Request (PR). Direct pushes to the integration branch are blocked. GitHub branch protection or a ruleset must require two approvals, including at least one approval from a code owner of the repository, and all required checks. Section~\ref{sec:pull-request-and-integration} describes the website rules, and Section~5 defines the urgent-fix exception.
 \item Create one short-lived branch per Jira task from the latest integration branch. Name it \texttt{\textless{}jira-key\textgreater{}-short-description}, for example \texttt{NAO-42-video-trimming}. Use the real Jira key; the example is illustrative.
 
 \item Keep branches and PRs focused on one deliverable. If a task needs independent components, split it into linked Jira subtasks and PRs. Avoid long-running shared development branches.
@@ -500,10 +500,11 @@ their approval does not replace the required lead/deputy approval.
 \end{enumerate}
 
 \section{Pull request and integration}
+\label{sec:pull-request-and-integration}
 
 The author links the Jira issue and states the change, reason, test evidence, and limitations. For changes involving motion, safety limits, NAOqi, or camera access, state the hardware impact and the planned robot test. Mark tests as pending when access to NAO is unavailable. Open a draft PR when early feedback is useful; request review only when the change is ready.
 
-Except for the explicit urgent-fix and publication PR exceptions,
+Outside the urgent-fix exception and the website rules below,
 each PR requires \textbf{two approvals from two distinct reviewers}:
 one from the team lead (or the deputy team lead when the lead is
 unavailable), and one from another team member with knowledge
@@ -518,6 +519,12 @@ The PR author must not approve their own PR. These requirements apply equally to
 A robot behavior or safety change also needs review by a teammate responsible for NAO testing. This reviewer may be one of the two required approvers.
 
 Before merging, all required checks must pass, all requested changes must be addressed, and blocking review comments must be resolved. Rerun relevant checks after changes.
+
+For \texttt{team26fiitstu.github.io}, the build check applies to all PRs
+targeting \texttt{main}. PRs limited to \texttt{public/docs/} and
+\texttt{public/documents.json} require no approvals. If a PR changes any
+other path, it requires one approval from \texttt{website-codeowners}.
+The Technical Methodology describes the publication workflow.
 
 Once these conditions and the approval requirements are met, \textbf{the PR author merges the PR} using \textbf{Squash and merge}. The urgent-fix exception is defined in Section~5.
 
