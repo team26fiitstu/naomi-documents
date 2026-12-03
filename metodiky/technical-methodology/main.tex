@@ -648,11 +648,12 @@ links to the merged source PR and identifies its author.
 
 The source PR author merges the publication PR after the website's
 \textbf{Validate website / build} check passes. The workflow waits for that
-check and leaves the PR open. Under SCRUM-81, generated publication PRs are
-exempt from review and approval. The existing website ruleset still requires
-approvals because it cannot scope this exception to publication PRs. Until an
-equivalent conditional gate is in place, the author must obtain the approvals
-required by GitHub. All other website PRs follow the ordinary approval rules.
+check and leaves the PR open. The website ruleset waives approvals for PRs
+whose changes are limited to \texttt{public/docs/} and
+\texttt{public/documents.json}. This exception applies to every PR limited
+to these paths. A PR that touches any other website file requires one
+approval from the \texttt{website-codeowners} team, including when it also
+updates documents. Both kinds of PR must pass the website build check.
 
 After the publication PR is merged, the website's workflow deploys the new version. Verify the PDF artifact during review and check the published links after deployment. A bad publication can be rolled back through a revert PR.
 
