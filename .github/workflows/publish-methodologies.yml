@@ -32,7 +32,9 @@ jobs:
             latexmk biber lmodern texlive-latex-extra texlive-bibtex-extra \
             texlive-fonts-recommended
       - name: Compile documents and generate index
-        run: python3 scripts/build_documents.py
+        run: |
+          python3 scripts/build_documents.py
+          git rev-parse HEAD > build/site/source-sha.txt
       - uses: actions/upload-artifact@v4
         with:
           name: documents-and-index
