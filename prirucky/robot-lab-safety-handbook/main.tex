@@ -353,6 +353,8 @@
 
 This handbook defines how the NAOMI team works with the physical NAO robot: who is responsible, which movement limits apply, how a movement is stopped, how the robot and the lab are shared, and how each physical test is recorded. It implements the robot-testing requirements of the \emph{Technical Methodology} and the \emph{Version Control Methodology}. Tests on Choregraphe's virtual robot are not covered, but every new movement is tried there first (Section~\ref{sec:limits}).
 
+\textbf{Robot:} NAO6 (NAO V6) with NAOqi 2.8.7.8, controlled with Choregraphe 2.8.8. If the robot or its software is changed or updated, record the new version in the test record and review this handbook.
+
 \section{Roles and responsibilities}
 \label{sec:roles}
 
@@ -432,11 +434,48 @@ L3 Catch & The robot is falling, is about to fall, or L1 and L2 are too slow. & 
 \end{tabularx}
 \end{naomitable}
 
-The robot model and the NAOqi version are not yet confirmed, so the behaviour of the chest button has not been verified. At the first session with the robot, the responsible team member checks what pressing the chest button does on this robot and adds the result to this section. Until then, do not rely on the chest button as a stop method.
-
 After any stop at level L2 or L3, inspect the robot for damage, record the stop in the test record, and do not continue until the responsible team member agrees.
 
 After the robot is safe, stop the temperature log with \texttt{POST /temperature/log/stop} on \texttt{naoRobotAPI}, so that its summary is written, and attach the CSV file and the summary to the Jira issue. Do not stop \texttt{naorobotapi} or the whole stack (\texttt{docker compose down}) before the log is stopped: the running log is kept in memory, so after a restart only the CSV file up to that moment remains and no summary is written. If that happens anyway, attach the CSV file and note the missing summary in the test record.
+
+\subsection{Chest button}
+\label{sec:chestbutton}
+
+The chest button of a running NAO6 behaves as described in the manufacturer's \href{https://maxtronics.com/en/nao-robot-user-guide/}{NAO6 user guide}. All actions except the emergency switch-off were checked on our robot (see below):
+
+\begin{naomitable}{Chest button actions (robot switched on)}{tab:chestbutton}
+\begin{tabularx}{\textwidth}{L{3.6cm} Y}
+\rowcolor{naomiTableHeader}
+\textcolor{white}{\bfseries Press} &
+\textcolor{white}{\bfseries Action} \\
+Once & The robot says its name and IP address. \\
+Twice & Switches Autonomous Life on or off. When it is switched off, the robot goes to its resting posture and turns the stiffness of its motors off. When it is switched on, the robot turns the stiffness on, stands up, and resumes its activities. \\
+Hold for about 3\,s & Shuts the robot down. \\
+Hold for about 8\,s & Emergency switch-off. The motors turn off immediately and the robot may fall. Not tested on our robot. \\
+\arrayrulecolor{naomiTableRule}\bottomrule[1pt]
+\end{tabularx}
+\end{naomitable}
+
+\textbf{Use as a stop method.} The chest button is not part of the stop procedure:
+
+\begin{itemize}
+\item A double press does not stop an exercise running from the system. On our robot it switched Autonomous Life on, and the robot kept executing the exercise while Autonomous Life was active; the system reported no error. Never press the chest button during a run.
+\item A double press only puts the robot into rest when Autonomous Life is on. During tests Autonomous Life is usually off, and a double press then switches it on, which stiffens the motors and makes the robot stand up and move.
+\item Holding the button turns the motors off; with the emergency switch-off the robot may fall. It is slower than L2 and gives no control over the posture.
+\end{itemize}
+
+Use L2 (Rest in Choregraphe) and L3 instead. Use the 8-second emergency switch-off only when Choregraphe cannot reach the robot and the robot keeps moving, and only while the spotter holds the robot as in L3.
+
+\textbf{Checked on the robot.} On 2 December 2026 the responsible team member checked the chest button on our robot (NAOqi 2.8.7.8), with the robot in the clear zone and the spotter present. The physical test record is in the Jira issue SCRUM-112.
+
+\begin{itemize}
+\item Single press: the robot said its name and IP address.
+\item Double press with Autonomous Life off: Autonomous Life switched on, the robot stood up and started following the operator with its gaze. Another double press switched Autonomous Life off, and the robot went to its resting posture.
+\item Double press while an exercise was running from the system: Autonomous Life switched on, and the robot continued the exercise. The movement did not stop, and the system reported no error.
+\item Hold for about 3\,s: the robot went to its resting posture and shut down.
+\end{itemize}
+
+The 8-second emergency switch-off is not tested deliberately.
 
 \subsection{Not implemented yet}
 \label{sec:missing}
@@ -584,6 +623,6 @@ Incidents and follow-up:
 
 \section{Maintaining this handbook}
 
-Changes are made through a pull request in the \texttt{naomi-documents} repository and approved by the responsible team member. Review the handbook when experiments establish measured limits, when the robot model or NAOqi version is confirmed, when a stop endpoint is added to the system, and after a serious incident.
+Changes are made through a pull request in the \texttt{naomi-documents} repository and approved by the responsible team member. Review the handbook when experiments establish measured limits, when the robot or its NAOqi version changes, when a stop endpoint is added to the system, and after a serious incident.
 
 \end{document}
