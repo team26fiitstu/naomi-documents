@@ -3,32 +3,26 @@ name: Build and publish documents
 on:
   pull_request:
   push:
-    paths:
-      - 'zapisnice/**'
-      - 'retrospektivy/**'
-      - 'progres/**'
-      - 'metodiky/**'
-      - 'prirucky/**'
-      - 'vystupy/**'
-      - 'assets/**'
-      - 'scripts/**'
-      - '.github/workflows/publish-methodologies.yml'
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: document-pdfs-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-and-publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
+          # A queued or retried main run always publishes the current source.
+          ref: ${{ github.ref == 'refs/heads/main' && 'refs/heads/main' || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Install LaTeX
@@ -73,16 +67,30 @@ jobs:
             cmp "$pdf" "website/dist/docs/$(basename "$pdf")"
           done
 
-      - name: Check GitHub App configuration
+      - name: Identify merged source PR
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        id: source
+        shell: bash
         env:
-          SITE_APP_CLIENT_ID: ${{ vars.SITE_APP_CLIENT_ID }}
-          SITE_APP_PRIVATE_KEY: ${{ secrets.SITE_APP_PRIVATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test -n "$SITE_APP_CLIENT_ID"
-          test -n "$SITE_APP_PRIVATE_KEY"
+          sha=$(git rev-parse HEAD)
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$main_sha" != "$sha" ]; then
+            echo 'A newer source commit is on main. Skipping publication.'
+            exit 0
+          fi
+          source_pr=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$sha/pulls" |
+            jq -ces --arg sha "$sha" --arg repo "$GITHUB_REPOSITORY" '
+              [ .[][] | select(.merged_at != null and .merge_commit_sha == $sha
+                  and .base.ref == "main" and .base.repo.full_name == $repo) ]
+              | if length == 1 then .[0] else error("Expected one merged source PR for main") end')
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "url=$(jq -r .html_url <<< "$source_pr")" >> "$GITHUB_OUTPUT"
+          echo "author=$(jq -r .user.login <<< "$source_pr")" >> "$GITHUB_OUTPUT"
+
       - name: Create website publisher token
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: steps.source.outputs.url != ''
         id: site-app-token
         uses: actions/create-github-app-token@v3
         with:
@@ -91,25 +99,22 @@ jobs:
           owner: ${{ github.repository_owner }}
           repositories: team26fiitstu.github.io
           permission-contents: write
+          permission-pull-requests: write
+          permission-actions: read
       - name: Check out website for publication
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: steps.source.outputs.url != ''
         uses: actions/checkout@v4
         with:
           repository: team26fiitstu/team26fiitstu.github.io
           ref: main
           path: website-publish
           token: ${{ steps.site-app-token.outputs.token }}
-      - name: Publish changed documents
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: |
-          python3 scripts/sync_site.py website-publish
-          git -C website-publish add -A -- public/documents.json public/docs/
-          if git -C website-publish diff --cached --quiet; then
-            echo 'Website documents are already current.'
-            exit 0
-          fi
-          git -C website-publish config user.name '${{ steps.site-app-token.outputs.app-slug }}[bot]'
-          git -C website-publish config user.email '${{ steps.site-app-token.outputs.app-slug }}[bot]@users.noreply.github.com'
-          git -C website-publish commit -m "Update documents from ${GITHUB_SHA}"
-          git -C website-publish pull --rebase origin main
-          git -C website-publish push origin HEAD:main
+      - name: Open or update the website publication PR and verify its build
+        if: steps.source.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ steps.site-app-token.outputs.token }}
+          PUBLISHER: ${{ steps.site-app-token.outputs.app-slug }}[bot]
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          SOURCE_PR: ${{ steps.source.outputs.url }}
+          SOURCE_AUTHOR: ${{ steps.source.outputs.author }}
+        run: bash scripts/publish_site.sh website-publish

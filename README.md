@@ -38,4 +38,4 @@ Each document lives in a uniquely named kebab-case directory, for example `metod
 
 1. For a new document, choose a folder from the table, create a directory with a unique kebab-case name, and add `main.tex` and `document.json`. Use an existing document as a LaTeX example. To update a document, edit its `.tex`, bibliography, metadata, or assets.
 2. If LaTeX is installed locally, run `python3 scripts/build_documents.py` to compile all documents and check the generated PDFs in `build/site/docs/`.
-3. Commit the source changes and open a pull request. CI compiles the PDFs and checks the website. After the pull request is merged into `main`, the PDFs and document index are published to the website automatically. Edit the LaTeX sources rather than the generated PDFs.
+3. Commit the source changes and open a pull request. CI compiles the PDFs and checks the website. After the pull request is merged into `main`, the workflow opens or updates the website publication PR if the PDFs or index changed. The source PR author merges the website PR after its build check passes and the repository requirements are met. Edit the LaTeX sources rather than the generated PDFs.

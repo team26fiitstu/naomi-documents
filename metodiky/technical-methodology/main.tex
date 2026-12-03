@@ -640,17 +640,19 @@ Edit the LaTeX source files in the corresponding GitHub directory and submit cha
 
 On each pull request, GitHub Actions compiles every categorized \LaTeX{} project and produces a review artifact containing the PDFs and \texttt{documents.json}. It places these outputs into a temporary website checkout, checks the links, and builds the website. A failed compilation or site build blocks publication.
 
-After the reviewed change reaches the integration branch of \texttt{naomi-documents}, the publication workflow must prepare the generated PDFs and index on a separate branch in the website repository and open or update a PR.
+When a PR is merged into \texttt{main} in \texttt{naomi-documents},
+GitHub Actions rebuilds the PDFs and \texttt{documents.json}. If they differ
+from the files on the website's \texttt{main} branch, the workflow opens or
+updates one publication PR in \texttt{team26fiitstu.github.io}. Its description
+links to the merged source PR and identifies its author.
 
-\textbf{Publication PR exception:}
-Generated publication PRs in \texttt{team26fiitstu.github.io}
-do not require review or approvals. After the site build check
-passes, the author of the original \texttt{naomi-documents} PR
-merges the corresponding publication PR.
-
-The current publication workflow still pushes directly to the
-website repository. Switching it to generate publication PRs
-requires a separate task.
+The source PR author merges the publication PR after the website's
+\textbf{Validate website / build} check passes. The workflow waits for that
+check and leaves the PR open. Under SCRUM-81, generated publication PRs are
+exempt from review and approval. The existing website ruleset still requires
+approvals because it cannot scope this exception to publication PRs. Until an
+equivalent conditional gate is in place, the author must obtain the approvals
+required by GitHub. All other website PRs follow the ordinary approval rules.
 
 After the publication PR is merged, the website's workflow deploys the new version. Verify the PDF artifact during review and check the published links after deployment. A bad publication can be rolled back through a revert PR.
 
