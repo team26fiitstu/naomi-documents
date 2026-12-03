@@ -453,7 +453,7 @@ This document defines how the team records, reviews, integrates, and identifies 
 
 \item The \texttt{master} branch is the integration branch of \texttt{naoMicroservices}. Apply the same workflow to any additional NAO repository, using its agreed integration branch.
 
-\item Every change must go through a Pull Request (PR). Direct pushes to the integration branch are blocked. GitHub branch protection or a ruleset must require two approvals, including at least one approval from a code owner of the repository, and all required checks. The review section describes the website rules, and Section~5 defines the urgent-fix exception.
+\item Every change must go through a Pull Request (PR). Direct pushes to the integration branch are blocked. GitHub branch protection or a ruleset must require two approvals, including at least one approval from a code owner of the repository, and all required checks. Section~\ref{sec:pull-request-and-integration} describes the website rules, and Section~5 defines the urgent-fix exception.
 \item Create one short-lived branch per Jira task from the latest integration branch. Name it \texttt{\textless{}jira-key\textgreater{}-short-description}, for example \texttt{NAO-42-video-trimming}. Use the real Jira key; the example is illustrative.
 
 \item Keep branches and PRs focused on one deliverable. If a task needs independent components, split it into linked Jira subtasks and PRs. Avoid long-running shared development branches.
@@ -500,6 +500,7 @@ their approval does not replace the required lead/deputy approval.
 \end{enumerate}
 
 \section{Pull request and integration}
+\label{sec:pull-request-and-integration}
 
 The author links the Jira issue and states the change, reason, test evidence, and limitations. For changes involving motion, safety limits, NAOqi, or camera access, state the hardware impact and the planned robot test. Mark tests as pending when access to NAO is unavailable. Open a draft PR when early feedback is useful; request review only when the change is ready.
 

@@ -644,9 +644,12 @@ When a PR is merged into \texttt{main} in \texttt{naomi-documents},
 GitHub Actions rebuilds the PDFs and \texttt{documents.json}. If they differ
 from the files on the website's \texttt{main} branch, the workflow opens or
 updates one publication PR in \texttt{team26fiitstu.github.io}. Its description
-links to the merged source PR and identifies its author.
+links to the latest merged source PR and identifies its author. When a later
+source PR is merged before publication, the workflow refreshes that link and
+author in the open publication PR.
 
-The source PR author merges the publication PR after the website's
+The author of the latest source PR listed there merges the publication PR
+after the website's
 \textbf{Validate website / build} check passes. The workflow waits for that
 check and leaves the PR open. The website ruleset waives approvals for PRs
 whose changes are limited to \texttt{public/docs/} and

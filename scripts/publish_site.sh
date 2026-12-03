@@ -50,7 +50,7 @@ body=$(cat <<BODY
 
 Update the generated PDFs and document index.
 
-The source PR author merges this PR after **Validate website / build** passes.
+The author of the latest merged source PR listed above merges this PR after **Validate website / build** passes.
 BODY
 )
 
@@ -61,7 +61,11 @@ elif [[ "$(jq -r .body <<< "$pr")" != "$body" ]]; then
   gh api "repos/$repo/pulls/$number" -X PATCH -f body="$body" --silent
 fi
 
-echo "Publication PR: https://github.com/$repo/pull/$number"
+url="https://github.com/$repo/pull/$number"
+echo "Publication PR: $url"
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+  printf 'Publication PR: [%s](%s)\n' "#$number" "$url" >> "$GITHUB_STEP_SUMMARY"
+fi
 
 # Match the pull_request run for the commit just published, including on retries.
 for ((attempt = 0; attempt < 90; attempt++)); do
