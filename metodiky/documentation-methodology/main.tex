@@ -493,6 +493,8 @@ Where the project contains several independent components, each component
 may have its own documentation. A higher-level overview should explain how
 these components fit together.
 
+Technical documentation of \texttt{naoMicroservices} is kept in that repository: \texttt{README.md} for setup, configuration and running, service READMEs for endpoints, \texttt{docs/} for topics such as temperature logging or Windows setup, and \texttt{SCHEMAS.md} in \texttt{exerciseConfigService} for stored formats. Design documents and other project deliverables are LaTeX documents in the \texttt{vystupy} directory of \texttt{naomi-documents}.
+
 
 % ==================================================
 % 4. MEETING RECORDS
@@ -522,10 +524,7 @@ to all team members. Any new tasks resulting
 from the discussion should be added to Jira
 or linked to existing issues.
 
-Meeting notes are stored with the team's
-project documentation so that members can
-review previous discussions and decisions
-when needed.
+Meeting records are stored in the \texttt{zapisnice} directory of \texttt{naomi-documents}, so that members can review previous discussions and decisions.
 
 % ==================================================
 % 5. INTERNAL METHODOLOGIES
@@ -546,6 +545,8 @@ practices change.
 
 The current version of a methodology should be easy to find in the team's
 shared documentation and, where appropriate, linked from the team website.
+
+Team documents, including methodologies, handbooks, retrospectives, progress reports, meeting records and project deliverables, are written in English in LaTeX with the team template and stored in the \texttt{naomi-documents} repository, one directory per document under its type. Each directory contains \texttt{main.tex} and \texttt{document.json} with the English and Slovak names. The Technical Methodology, Section~5, describes the directories and how documents are published on the team website.
 
 % ==================================================
 % 6. SPRINT RETROSPECTIVE DOCUMENTATION
@@ -578,7 +579,24 @@ Team members who could not attend should have access to the summary and an
 opportunity to provide additional comments.
 
 % ==================================================
-% 7. OTHER DOCUMENTS AND STORAGE
+% 7. Sprint Progress Report
+% ==================================================
+
+\section{Sprint Progress Report}
+
+After each sprint, the team publishes a progress report in the \texttt{progres} directory. It contains:
+
+\begin{itemize}
+    \item a short summary of the sprint goal and its outcome;
+    \item the completed and carried-over issues with their story points, and the changes of scope during the sprint;
+    \item team performance: completed story points, the velocity report and the sprint burndown chart;
+    \item the cumulative flow diagram of the Jira board.
+\end{itemize}
+
+The snapshots of the board and the sprint backlog belong to the retrospective (Section~6), not to the progress report.
+
+% ==================================================
+% 8. OTHER DOCUMENTS AND STORAGE
 % ==================================================
 
 \section{Other Documents and Storage}

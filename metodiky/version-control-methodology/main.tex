@@ -452,9 +452,10 @@ This document defines how the team records, reviews, integrates, and identifies 
 \begin{enumerate}
 
 \item The \texttt{master} branch is the integration branch of \texttt{naoMicroservices}. Apply the same workflow to any additional NAO repository, using its agreed integration branch.
+\item \texttt{naoMicroservices} is a fork of the supervisor's \texttt{jperdek/naoMicroservices}. Open every PR against \texttt{team26fiitstu/naoMicroservices}, from the compare page of the fork; GitHub proposes the supervisor's repository by default. Changes are sent to the supervisor's repository only after a team decision.
 
 \item Every change must go through a Pull Request (PR). Direct pushes to the integration branch are blocked. GitHub branch protection or a ruleset must require two approvals, including at least one approval from a code owner of the repository, and all required checks. Section~\ref{sec:pull-request-and-integration} describes the website rules, and Section~5 defines the urgent-fix exception.
-\item Create one short-lived branch per Jira task from the latest integration branch. Name it \texttt{\textless{}jira-key\textgreater{}-short-description}, for example \texttt{NAO-42-video-trimming}. Use the real Jira key; the example is illustrative.
+\item Create one short-lived branch per Jira task from the latest integration branch. Name it \texttt{\textless{}jira-key\textgreater{}-short-description}, for example \texttt{SCRUM-42-video-trimming}.
 
 \item Keep branches and PRs focused on one deliverable. If a task needs independent components, split it into linked Jira subtasks and PRs. Avoid long-running shared development branches.
 
@@ -489,7 +490,7 @@ their approval does not replace the required lead/deputy approval.
 
 \item Pull the current integration branch before starting a task. Commit coherent steps that leave the branch understandable and, where practical, buildable.
 
-\item Write commit subjects as \texttt{\textless{}type\textgreater{}(\textless{}scope\textgreater{}): \textless{}summary\textgreater{}}, for example \texttt{fix(translator): reject invalid pose data}. Allowed types are \texttt{feat}, \texttt{fix}, \texttt{test}, \texttt{docs}, \texttt{refactor}, \texttt{build}, and \texttt{chore}. Use an imperative, specific summary. Put the Jira key in the PR title or description.
+\item Write commit subjects as \texttt{\textless{}type\textgreater{}(\textless{}scope\textgreater{}): \textless{}summary\textgreater{}}, for example \texttt{fix(translator): reject invalid pose data}. Allowed types are \texttt{feat}, \texttt{fix}, \texttt{test}, \texttt{docs}, \texttt{refactor}, \texttt{perf}, \texttt{build}, \texttt{ci}, and \texttt{chore}. The scope is the changed component, such as a service (\texttt{translator}, \texttt{nao-robot-api}), \texttt{web}, \texttt{scripts}, or a document (\texttt{handbook}); separate several components with a comma. The Jira key is not part of the commit subject; it belongs in the branch name and the PR title. Use an imperative, specific summary.
 
 \item Do not commit secrets, local \texttt{.env} files, virtual environments, caches, generated video or audio, compiled output, or machine-specific paths. Commit safe example configuration and documented setup steps instead.
 
@@ -501,6 +502,8 @@ their approval does not replace the required lead/deputy approval.
 
 \section{Pull request and integration}
 \label{sec:pull-request-and-integration}
+
+The PR title has the form \texttt{[SCRUM-\textless{}key\textgreater{}] Short description}, for example \texttt{[SCRUM-117] Show robot status on the Robot page}. With \textbf{Squash and merge}, the PR title becomes the subject of the single commit on the integration branch, so the commit conventions above apply to the commits inside the task branch.
 
 The author links the Jira issue and states the change, reason, test evidence, and limitations. For changes involving motion, safety limits, NAOqi, or camera access, state the hardware impact and the planned robot test. Mark tests as pending when access to NAO is unavailable. Open a draft PR when early feedback is useful; request review only when the change is ready.
 
@@ -518,7 +521,7 @@ The PR author must not approve their own PR. These requirements apply equally to
 
 A robot behavior or safety change also needs review by a teammate responsible for NAO testing. This reviewer may be one of the two required approvers.
 
-Before merging, all required checks must pass, all requested changes must be addressed, and blocking review comments must be resolved. Rerun relevant checks after changes.
+Before merging, all required checks must pass, all requested changes must be addressed, and blocking review comments must be resolved. Rerun relevant checks after changes. In \texttt{naoMicroservices} the checks are \texttt{python-tests} and the seven \texttt{build (\ldots)} jobs of the Docker image workflow; in \texttt{naomi-documents}, the document build; on the website, \texttt{Validate website / build}.
 
 For \texttt{team26fiitstu.github.io}, the build check applies to all PRs
 targeting \texttt{main}. PRs limited to \texttt{public/docs/} and
@@ -528,7 +531,7 @@ The Technical Methodology describes the publication workflow.
 
 Once these conditions and the approval requirements are met, \textbf{the PR author merges the PR} using \textbf{Squash and merge}. The urgent-fix exception is defined in Section~5.
 
-The squash commit should retain a descriptive subject and the Jira key. Delete the merged task branch. Update the Jira issue with the PR and result; mark it Done only after the applicable Definition of Done criteria are satisfied.
+Keep the PR title as the subject of the squash commit. Delete the merged task branch. Update the Jira issue with the PR and result; mark it Done only after the applicable Definition of Done criteria are satisfied.
 
 If a robot test remains pending, keep that fact visible in Jira and do not enable the change for a live demonstration until the test passes.
 
