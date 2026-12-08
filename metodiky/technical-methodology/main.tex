@@ -614,7 +614,7 @@ Code that requires physical NAO testing may merge after offline verification onl
 \textcolor{white}{\bfseries Level} &
 \textcolor{white}{\bfseries When} &
 \textcolor{white}{\bfseries Evidence} \\
-Static checks & Every PR & Lint and type checks of the web app, run by the author before review (not yet in CI); configuration validation \\
+Static checks & Every PR & ESLint run by the author before review (not in CI); TypeScript type check, also run in CI by the web image build when the web app changes; configuration validation \\
 Unit tests & Behaviour changes & Automated test result with external services and NAO mocked \\
 Service integration & Changes across services & Repeatable test with sample data and fake NAO responses \\
 Physical NAO test & Movement, balance, temperature, or hardware integration changes & Date, operator, robot state, software commit/tag, scenario, result, and incident notes \\
