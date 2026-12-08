@@ -491,6 +491,7 @@ Each state has its own \texttt{id}, unique within the choreography. A state cont
         \node[state, very thick] (p1) {Pohyb 1};
         \node[state, right=3.2cm of p1] (p2) {Pohyb 2};
         \node[state, below=1.4cm of p2] (p2f) {Pohyb 2 oprava};
+        \node[state, above=1.4cm of p2] (p4) {Pochvala}; % new
         \node[left=0.6cm of p1, font=\footnotesize] (start) {start};
         \draw[arr] (start) -- (p1);
         \draw[arr] (p1) -- node[font=\footnotesize, above=2pt] {t1: Pohyb 1 hotov\'y} (p2);
@@ -498,6 +499,7 @@ Each state has its own \texttt{id}, unique within the choreography. A state cont
             node[lbl, right] {t2: Chyba 1} (p2f.north east);
         \draw[arr] (p2f.north west) to[bend left=30]
             node[lbl, left] {t3: Oprava 1 zrealizovan\'a} (p2.south west);
+        \draw[arr] (p2) -- node[font=\footnotesize, right=2pt] {t4: Pohyb 2 hotov\'y} (p4); % new
     \end{tikzpicture}
     \caption{The example choreography as a graph; the initial state has a thick border}
     \label{fig:graph}
@@ -549,6 +551,7 @@ choreography is rejected with \texttt{409}.
         \textcolor{white}{\bfseries Method} &
         \textcolor{white}{\bfseries Path} &
         \textcolor{white}{\bfseries Purpose} \\
+        POST & \texttt{/choreography/<id>/run} & start a run and perform the initial state \\
         POST & \texttt{/exercise/<id>/run}       & run one exercise as a run of its own; stop it with \texttt{stop} \\
         GET  & \texttt{/run/current}           & the active run, or \texttt{404} if none \\
         GET  & \texttt{/run/<run\_id>}         & current state, status and outgoing transitions \\
@@ -566,7 +569,7 @@ A run has the status \texttt{performing}, \texttt{waiting} or
     \item A state is performed in a background thread with the existing
           exercise logic (frames, voice lines, repetitions), so the API
           answers immediately and \texttt{stop} can interrupt the
-          performance between frames.
+          performance between frames. The pose that is already being sent finishes; the robot is not sent to a rest posture.
     \item \texttt{signal} is accepted only in the status \texttt{waiting}
           and only for a transition that starts in the current state. The
           run moves to the target state and performs it. Otherwise the API
@@ -609,7 +612,7 @@ A run has the status \texttt{performing}, \texttt{waiting} or
 
 \textbf{In scope:} storing choreographies, running them with signals and
 \texttt{goto}, keyboard client, states created from one or more uploaded
-videos trimming videos (SCRUM-70), states with only a voice line or a robot command, creating the graph
+videos, trimming videos (SCRUM-70), states with only a voice line or a robot command, creating the graph
 and managing transitions in the frontend, schema and validation.
 
 \textbf{Out of scope:} evaluation of the participant's movement and
