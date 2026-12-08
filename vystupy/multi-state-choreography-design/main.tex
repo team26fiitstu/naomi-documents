@@ -437,11 +437,7 @@ The supervisor requires multi-state choreographies. The design follows his
 answers from November 2026:
 
 \begin{itemize}
-    \item A \textbf{state} is what the system currently calls an
-          \emph{exercise}: frames converted from a video, voice lines, media
-          and the number of repetitions. Each state is stored under its own
-          hash. Existing exercises are therefore already valid states and
-          need no migration.
+    \item A \textbf{state} is one node of the graph. It either references an existing \emph{exercise} (frames converted from videos, voice lines, media and the number of repetitions), or it contains only a robot command or only a voice line. One exercise can be used by several states, so existing exercises need no migration.
     \item A \textbf{choreography} is a graph of states with transitions,
           stored at a higher level. It is created visually in the frontend.
     \item After performing a state, the application \textbf{waits for a
@@ -460,24 +456,26 @@ answers from November 2026:
 
 \section{Data Model}
 
-A choreography references existing exercises by their hash. Positions
-\texttt{x} and \texttt{y} are used only by the graph editor.
+Each state has its own \texttt{id}, unique within the choreography. A state contains exactly one of: \texttt{exercise\_id} (an existing exercise), \texttt{pose} (a robot command such as \texttt{wave}), or \texttt{voice\_line} (text, language and speed). Transitions and \texttt{initial\_state} refer to state identifiers, so the same exercise can appear in several states.
 
 \begin{lstlisting}
 {
   "schema_version": 1,
   "id": "c1d2e3f4",
   "name": "Trening 1",
-  "initial_state": "da48eac8",
+  "initial_state": "s1",
   "states": [
-    { "state_id": "da48eac8", "label": "Pohyb 1",        "x": 120, "y": 80  },
-    { "state_id": "a3f9c1d2", "label": "Pohyb 2",        "x": 120, "y": 240 },
-    { "state_id": "b7e2a091", "label": "Pohyb 2 oprava", "x": 320, "y": 320 }
+    { "id": "s1", "exercise_id": "da48eac8", "label": "Pohyb 1",        "x": 120, "y": 80  },
+    { "id": "s2", "exercise_id": "a3f9c1d2", "label": "Pohyb 2",        "x": 120, "y": 240 },
+    { "id": "s3", "exercise_id": "b7e2a091", "label": "Pohyb 2 oprava", "x": 320, "y": 320 },
+    { "id": "s4", "voice_line": { "text": "Výborne!", "lang": "Czech", "speed": 75 },
+      "label": "Pochvala", "x": 320, "y": 80 }
   ],
   "transitions": [
-    { "id": "t1", "from": "da48eac8", "to": "a3f9c1d2", "label": "Pohyb 1 hotovy" },
-    { "id": "t2", "from": "a3f9c1d2", "to": "b7e2a091", "label": "Chyba 1" },
-    { "id": "t3", "from": "b7e2a091", "to": "a3f9c1d2", "label": "Oprava 1 zrealizovana" }
+    { "id": "t1", "from": "s1", "to": "s2", "label": "Pohyb 1 hotovy" },
+    { "id": "t2", "from": "s2", "to": "s3", "label": "Chyba 1" },
+    { "id": "t3", "from": "s3", "to": "s2", "label": "Oprava 1 zrealizovana" },
+    { "id": "t4", "from": "s2", "to": "s4", "label": "Pohyb 2 hotovy" }
   ]
 }
 \end{lstlisting}
@@ -505,9 +503,9 @@ A choreography references existing exercises by their hash. Positions
     \label{fig:graph}
 \end{figure}
 
-Validation rules: \texttt{initial\_state} is one of the states; every
-transition connects two states of the same choreography; transition
-identifiers are unique; every referenced state exists as an exercise.
+Validation rules: state identifiers are unique; \texttt{initial\_state} is one of the states; every transition connects two states of the same choreography; transition identifiers are unique; every \texttt{exercise\_id} exists as an exercise; every state and transition has a label, and state labels are unique. The structure is checked against \texttt{choreography.schema.json} (\texttt{exerciseConfigService/SCHEMAS.md}); references between fields are checked in code.
+
+A transition has no conditions. After a state is performed, the run waits until a person, normally the trainer, chooses one of its outgoing transitions; the label tells the trainer what the transition means, for example an observed mistake (``Chyba 1''), and the system does not interpret it. A state without outgoing transitions ends the choreography; the trainer can then stop the run or use \texttt{goto}.
 
 Choreographies are stored as JSON files
 \texttt{<id>.json} in the directory \texttt{\_choreographies} inside \texttt{EXERCISES\_DIR}. The listing of exercises
@@ -551,7 +549,7 @@ choreography is rejected with \texttt{409}.
         \textcolor{white}{\bfseries Method} &
         \textcolor{white}{\bfseries Path} &
         \textcolor{white}{\bfseries Purpose} \\
-        POST & \texttt{/choreography/<id>/run} & start a run and perform the initial state \\
+        POST & \texttt{/exercise/<id>/run}       & run one exercise as a run of its own; stop it with \texttt{stop} \\
         GET  & \texttt{/run/current}           & the active run, or \texttt{404} if none \\
         GET  & \texttt{/run/<run\_id>}         & current state, status and outgoing transitions \\
         POST & \texttt{/run/<run\_id>/signal}  & state-change signal: \texttt{\{"transition\_id": "t1"\}} \\
@@ -595,10 +593,10 @@ A run has the status \texttt{performing}, \texttt{waiting} or
         \textcolor{white}{\bfseries Responsibility} \\
         exerciseConfigService & stores states (exercises) and choreographies, validates graphs \\
         translator            & runs choreographies, performs states, accepts signals; reuses the existing exercise run \\
-        naoRobotAPI           & unchanged: moves the robot and says voice lines \\
+        naoRobotAPI           & moves the robot and says voice lines; reserves the robot for one run at a time (\texttt{/control/reservation}) \\
         skeletonFinderAPI     & unchanged: converts videos to frames \\
-        frontend              & creates and edits the graph (D3.js), shows the current state during a run, sends signals and \texttt{goto} on click \\
-        keyboard client       & small script in \texttt{scripts/}; keys 1--9 send the outgoing transitions of the current state, \texttt{s} stops the run; no own logic \\
+        frontend              & creates and edits the graph (React Flow), shows the current state during a run, sends signals, \texttt{goto} and \texttt{stop} \\
+        keyboard client       & \texttt{scripts/choreography\_keyboard.py}; keys 1--9 and 0 send the outgoing transitions of the current state, \texttt{q} or Ctrl+C stops the run; no own logic \\
         \arrayrulecolor{naomiTableRule}\bottomrule[1pt]
     \end{tabularx}
 \end{naomitable}
@@ -611,29 +609,25 @@ A run has the status \texttt{performing}, \texttt{waiting} or
 
 \textbf{In scope:} storing choreographies, running them with signals and
 \texttt{goto}, keyboard client, states created from one or more uploaded
-videos, states with only a voice line or a robot command, creating the graph
+videos trimming videos (SCRUM-70), states with only a voice line or a robot command, creating the graph
 and managing transitions in the frontend, schema and validation.
 
 \textbf{Out of scope:} evaluation of the participant's movement and
 automatic signals, authentication, application-specific states such as
 ``out of camera'' (users create them as ordinary states).
 
-\textbf{Later extensions:} merging several videos into one state by
-appending frames to the state's configuration (SCRUM-69), trimming videos
-(SCRUM-70), a research application of choreographies in movement therapy
-(SCRUM-102).
+\textbf{Later extensions:} merging several videos into one state by appending frames to the state's configuration (SCRUM-69); a research application of choreographies in movement therapy (SCRUM-102, SCRUM-114).
 
 % ==================================================
 % OPEN POINTS
 % ==================================================
 
-\section{Points to Confirm}
+\section{Decisions and Open Points}
 
 \begin{itemize}
-    \item Choreographies are run by \texttt{translator} and stored by
-          \texttt{exerciseConfigService}.
-    \item A transition carries only a label; there are no conditions or
-          repetition counters on transitions.
+    \item Choreographies are run by \texttt{translator} and stored by \texttt{exerciseConfigService}.
+    \item A transition carries only a label; there are no conditions or repetition counters on transitions (counters are in the backlog as SCRUM-93).
+    \item Open: the ``scenario'' level from the supervisor's comment of 24~November 2026 is not part of this design yet.
 \end{itemize}
 
 \end{document}

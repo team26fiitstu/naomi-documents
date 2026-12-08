@@ -379,7 +379,7 @@ A session with the robot moving needs at least two people: an operator and a spo
 
 \item Never leave the robot unattended while it is switched on and its motors are stiff.
 
-\item Only the operator's services are connected to the physical robot during a session. Other team members keep \texttt{NAO\_IP} pointing at Choregraphe so that two people never send commands to the robot at the same time.
+\item Only the operator's services are connected to the physical robot during a session. Other team members keep \texttt{NAO\_IP} pointing at Choregraphe or use the simulated robot (\texttt{scripts/fake\_nao.py}) so that two people never send commands to the robot at the same time.
 
 \item Lift and carry the robot by its torso (around the hips and chest), never by the arms, hands, or head. Do not force a joint by hand while the motors are stiff.
 
@@ -407,7 +407,7 @@ Surface & Flat, non-slippery floor only. The robot never moves on a table or ano
 Clear zone & At least 0.5\,m around the robot free of people (except the spotter), objects, and cables. \\
 Battery & At least 30\,\% before starting a movement, as shown on the Robot page of the web app. Below 30\,\%, stop and charge the robot. \\
 New movements & Every new or changed exercise or choreography runs first on Choregraphe's virtual robot. Its first run on the physical robot is done with the spotter's hands close to the robot. \\
-Legs & Leg joints (hip, knee, and ankle) stay at the values of the \texttt{Stand} posture. The current \texttt{setPose} endpoint sends all 22 joint angles, including the legs, so check the leg values of every frame before a run. Exercises that move the legs require explicit agreement of the responsible team member and a spotter holding the robot. \\
+Legs & Leg joints (hip, knee, and ankle) stay at the values of the \texttt{Stand} posture. The current \texttt{setPose} endpoint sends all 22 joint angles, including the legs, so check the leg values of every frame before a run. Exercises that move the legs require explicit agreement of the responsible team member and a spotter holding the robot. The robot commands \texttt{sit} and \texttt{crouch} move the legs; use them in an exercise or a choreography state only under the same agreement. \\
 Speed & Do not shorten the time of a pose transition below the current 3\,s per pose. \\
 Session length & At most 30 minutes of continuous operation. After that, switch the robot off for at least 10 minutes to let the joints cool down before the next run. \\
 Temperature & During every movement test, keep the Robot page of the web app open in a separate browser window and run the joint temperature log (Section~\ref{sec:temperature}). Do not start if any joint is red or looks overheated. If a joint turns red during a run, stop the movement (Section~\ref{sec:stop}) and let the robot cool down. An orange joint is warming up: watch it and plan a pause before it turns red. \\
@@ -450,7 +450,7 @@ Stop the movement immediately when the robot loses balance or tilts, moves unexp
 \textcolor{white}{\bfseries Level} &
 \textcolor{white}{\bfseries When} &
 \textcolor{white}{\bfseries Action} \\
-L1 Stop commands & The robot is stable, but the test must end (red joint, wrong behaviour, time limit). & Stop only the service that sends exercise poses: in the root of the \texttt{naoMicroservices} repository run \texttt{docker compose -f docker-compose.dev.yml stop translatorapi}. When the services run without Docker, press Ctrl+C in the terminal that runs the translator. Keep \texttt{naorobotapi} running so that the temperature log can be stopped. The pose that is already being executed still finishes, which takes up to 3\,s. Then continue with L2. \\
+L1 Stop commands & The robot is stable, but the test must end (red joint, wrong behaviour, time limit). & Press \textbf{Zastaviť} in the web app (exercise list, exercise page, or the run panel of the choreography), or \texttt{q} in the keyboard client. Without the web app, send \texttt{POST /run/<run\_id>/stop} to the translator (\texttt{GET /run/current} returns the \texttt{run\_id}). The pose that is already being executed still finishes, which takes up to 3\,s; the robot keeps its last posture. If the stop does not respond, stop the translator service: \texttt{docker compose -f docker-compose.dev.yml stop translatorapi}, or Ctrl+C when the services run without Docker. Keep \texttt{naorobotapi} running so that the temperature log can be stopped. Then continue with L2. \\
 L2 Rest & After L1, or when the robot must stop holding its posture. & Use the \textbf{Rest} button in Choregraphe connected to the robot. The robot moves to a safe resting posture and switches its motors off. The spotter stays ready to support it. \\
 L3 Catch & The robot is falling, is about to fall, or L1 and L2 are too slow. & The spotter catches the robot by its torso and lowers it into a stable, safe position (sitting or lying on the floor). Do not hold it by the arms, and keep fingers away from joints. The operator then performs L1 and L2. \\
 \arrayrulecolor{naomiTableRule}\bottomrule[1pt]
@@ -503,13 +503,9 @@ The 8-second emergency switch-off is not tested deliberately.
 \subsection{Not implemented yet}
 \label{sec:missing}
 
-The current system does not support stopping properly. Until the following part exists, the procedure above is a temporary workaround:
-
 \begin{itemize}
-\item \textbf{Stop control.} The user interface has no stop button, and no endpoint interrupts a running exercise or sends the robot to rest. L1 therefore stops the translator service, which only prevents the next pose; L2 and L3 are the actual stop methods. A stop endpoint and a stop button in the user interface are needed.
+\item \textbf{Rest from the system.} The stop button and \texttt{POST /run/<run\_id>/stop} end a run after the current pose, but nothing in the system sends the robot to a rest posture or turns its motors off. L2 (Rest in Choregraphe) and L3 remain the only ways to do that.
 \end{itemize}
-
-Temperature monitoring during a run is available on the Robot page (Section~\ref{sec:temperature}). This section is updated when the stop control is implemented.
 
 \section{Running a physical test session}
 \label{sec:session}
