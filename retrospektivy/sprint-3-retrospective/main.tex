@@ -1,0 +1,433 @@
+\documentclass[12pt,a4paper]{article}
+
+% ==================================================
+% 1. CONFIGURATION
+% ==================================================
+
+% Enable / disable title page
+\newif\ifshowtitlepage
+\showtitlepagetrue
+% \showtitlepagefalse
+
+% Document information
+\newcommand{\worktitle}{Sprint 3 Retrospective}
+\newcommand{\worksubtitle}{NAO Robot Exercise System}
+\newcommand{\teamname}{NAOMI}
+\newcommand{\subject}{NAO Robot Exercise System}
+
+\newcommand{\university}{Slovak University of Technology in Bratislava}
+\newcommand{\faculty}{Faculty of Informatics and Information Technologies}
+
+\newcommand{\academicyear}{2026/2027}
+\newcommand{\location}{Bratislava}
+\newcommand{\documentyear}{2026/2027}
+
+% Team leaders
+\newcommand{\leaderone}{Ing. Jakub Perdek, PhD.}
+\newcommand{\leadertwo}{doc. Ing. Fedor Lehocki, PhD.}
+
+% Team members
+\newcommand{\memberone}{Bc. Akhmadinurov Amal}
+\newcommand{\membertwo}{Bc. Danilov Denis}
+\newcommand{\memberthree}{Bc. Dmitriev Anton}
+\newcommand{\memberfour}{Bc. Gainetdinov Ruslan}
+\newcommand{\memberfive}{Bc. Kuzin Timofei}
+\newcommand{\membersix}{Bc. Tikhoblazhenko Alena}
+\newcommand{\memberseven}{Bc. Zimnitski Aliaksei}
+
+% Sprint and meeting information
+\newcommand{\sprintname}{Sprint 3}
+\newcommand{\sprintperiod}{24 November -- 8 December 2026}
+\newcommand{\meetingdate}{8 December 2026}
+\newcommand{\meetingtime}{18:00}
+\newcommand{\meetingplace}{Microsoft Teams}
+\newcommand{\participants}{All team members: A. Akhmadinurov, D. Danilov, A. Dmitriev, R. Gainetdinov, T. Kuzin, A. Tikhoblazhenko, A. Zimnitski}
+\newcommand{\reportauthor}{Bc. Gainetdinov Ruslan}
+
+
+% ==================================================
+% 2. PACKAGES
+% ==================================================
+
+\usepackage[
+    a4paper,
+    top=3cm,
+    bottom=2.7cm,
+    left=2.8cm,
+    right=2.8cm,
+    headheight=45pt,
+    headsep=20pt
+]{geometry}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+
+\usepackage{graphicx}
+\graphicspath{{../../assets/}{assets/}}
+\usepackage[table]{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{lastpage}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{csquotes}
+
+% No bibliography in progress reports, so biblatex is not loaded.
+
+\usepackage[hidelinks]{hyperref}
+
+
+% ==================================================
+% 3. COLORS
+% ==================================================
+
+\definecolor{primary}{HTML}{000000}
+\definecolor{secondary}{HTML}{000000}
+\definecolor{muted}{HTML}{000000}
+\definecolor{linecolor}{HTML}{000000}
+\definecolor{naomiTableHeader}{HTML}{17445A}
+\definecolor{naomiTableStripe}{HTML}{EDF7FA}
+\definecolor{naomiTableRule}{HTML}{66BBD0}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+
+% ==================================================
+% 4. TYPOGRAPHY
+% ==================================================
+
+\setstretch{1.2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+
+\titleformat{\section}{\Large\bfseries\color{primary}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{primary}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{primary}}{\thesubsubsection}{0.8em}{}
+
+\titlespacing*{\section}{0pt}{20pt}{10pt}
+\titlespacing*{\subsection}{0pt}{14pt}{7pt}
+\titlespacing*{\subsubsection}{0pt}{12pt}{5pt}
+
+\captionsetup{font=small, labelfont=bf, justification=centering}
+
+
+% ==================================================
+% 5. HEADER AND FOOTER
+% ==================================================
+
+\newcommand{\naomiheaderfooter}{%
+    \fancyhf{}
+    \fancyhead[L]{\includegraphics[width=4cm,height=1.15cm,keepaspectratio]{horizontal.png}}
+    \fancyhead[R]{%
+        \begin{tabular}{r}
+            {\footnotesize\bfseries \worksubtitle}\\[3pt]
+            {\scriptsize Academic Year \academicyear}
+        \end{tabular}}
+    \fancyfoot[L]{{\scriptsize \teamname\enspace|\enspace\subject}}
+    \fancyfoot[R]{{\scriptsize \thepage\enspace/\enspace\pageref{LastPage}}}
+    \renewcommand{\headrulewidth}{0.7pt}
+    \renewcommand{\footrulewidth}{0.4pt}%
+}
+
+\pagestyle{fancy}
+\naomiheaderfooter
+\fancypagestyle{plain}{\naomiheaderfooter}
+
+
+% ==================================================
+% 6. TITLE PAGE
+% ==================================================
+
+\newcommand{\makemytitlepage}{
+    \begin{titlepage}
+        \thispagestyle{empty}
+        \centering
+
+        % University logo
+        \vspace*{0.3cm}
+        \includegraphics[width=6cm,height=5cm,keepaspectratio]{vertical.png}
+
+        \vspace{0.5cm}
+        {\large\bfseries \university\par}
+        \vspace{0.2cm}
+        {\normalsize \faculty\par}
+
+        % Project and document title
+        \vspace{1.7cm}
+        {\small\MakeUppercase{\worksubtitle}\par}
+        \vspace{0.5cm}
+        \begin{minipage}{0.95\textwidth}
+            \centering
+            {\fontsize{25}{32}\selectfont\bfseries \worktitle\par}
+        \end{minipage}
+
+        % Sprint period and author
+        \vspace{0.6cm}
+        {\normalsize \sprintperiod\par}
+
+        % Team information
+        \vfill
+        \begin{minipage}{0.9\textwidth}
+            \centering
+            \begin{minipage}[t]{0.46\linewidth}
+                \centering
+                {\normalsize\bfseries Team Leaders\par}
+                \vspace{0.25cm}
+                {\small
+                \leaderone\par
+                \leadertwo\par}
+            \end{minipage}%
+            \hfill
+            \begin{minipage}[t]{0.48\linewidth}
+                \centering
+                {\normalsize\bfseries Team Members\par}
+                \vspace{0.25cm}
+                {\small
+                \memberone\par
+                \membertwo\par
+                \memberthree\par
+                \memberfour\par
+                \memberfive\par
+                \membersix\par
+                \memberseven\par}
+            \end{minipage}
+        \end{minipage}
+
+        % Bottom information
+        \vfill
+        {\small \location\enspace\textbullet\enspace\academicyear\par}
+    \end{titlepage}
+}
+
+
+% ==================================================
+% 7. IMAGES
+% ==================================================
+
+% \imageplaceholder{Text}{Caption} -- until the screenshot is added
+\newcommand{\imageplaceholder}[2]{
+    \begin{figure}[H]
+        \centering
+        \begingroup
+        \setlength{\fboxsep}{0pt}
+        \fbox{
+            \begin{minipage}[c][5cm][c]{0.85\textwidth}
+                \centering
+                {\Large\bfseries IMAGE}
+                \vspace{0.3cm}
+
+                {\normalsize #1}
+            \end{minipage}
+        }
+        \endgroup
+        \caption{#2}
+    \end{figure}
+}
+
+% \documentimage{path}{caption}{label}
+\newcommand{\documentimage}[3]{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.85\textwidth,keepaspectratio]{#1}
+        \caption{#2}
+        \label{#3}
+    \end{figure}
+}
+
+
+% ==================================================
+% 8. TABLES
+% ==================================================
+
+\newenvironment{naomitable}[2]{%
+    \begin{table}[H]
+        \centering
+        \caption{#1}
+        \label{#2}
+        \begingroup
+        \small
+        \renewcommand{\arraystretch}{1.4}
+        \setlength{\tabcolsep}{6pt}
+        \rowcolors{2}{naomiTableStripe}{white}
+}{%
+        \endgroup
+    \end{table}
+}
+
+
+% ==================================================
+% 9. DOCUMENT
+% ==================================================
+
+\begin{document}
+
+\ifshowtitlepage
+    \makemytitlepage
+\fi
+
+
+% ==================================================
+% MEETING DETAILS
+% ==================================================
+
+\section{Meeting Details}
+
+At the end of \sprintname{}, the \teamname{} team met online to evaluate the
+final sprint of the winter semester in a Scrum retrospective. \sprintname{}
+delivered the core functionality of the \emph{Multi-State Choreography} epic,
+closed the tasks carried over from Sprint~2, and prepared the project for
+further development in the summer semester.
+
+\begin{naomitable}{Retrospective meeting}{tab:meeting}
+    \begin{tabularx}{\textwidth}{L{4.5cm} Y}
+        \rowcolor{naomiTableHeader}
+        \textcolor{white}{\bfseries Item} &
+        \textcolor{white}{\bfseries Details} \\
+        Date and time & \meetingdate, \meetingtime \\
+        Place & \meetingplace \\
+        Retrospective for & \sprintname{} (\sprintperiod) \\
+        Participants & \participants \\
+        \arrayrulecolor{naomiTableRule}\bottomrule[1pt]
+    \end{tabularx}
+\end{naomitable}
+
+
+% ==================================================
+% SPRINT OUTCOME
+% ==================================================
+
+\section{Sprint Outcome}
+
+The team completed \textbf{28 of 32 tasks} on the sprint board (delivering
+\textbf{77 story points} against an initial Jira commitment of 10~SP and a
+final scope of 91~SP after mid-sprint additions). Four tasks remained
+incomplete at sprint closure:
+\begin{itemize}
+    \item \textbf{SCRUM-108} -- \emph{Deploy and verify the system on the faculty server} (3~SP, \emph{To Do});
+    \item \textbf{SCRUM-69} -- \emph{Merge several videos into one state} (3~SP, \emph{To Do});
+    \item \textbf{SCRUM-114} -- \emph{Choose the research topic and design the study} (5~SP, \emph{In Review});
+    \item \textbf{SCRUM-102} -- \emph{Find a research application for multi-state choreographies in movement therapy} (3~SP, \emph{In Review}).
+\end{itemize}
+
+\documentimage
+    {sprint-3.png}
+    {Board of \sprintname{} at sprint closure}
+    {fig:board}
+
+Overall, \sprintname{} was the most productive sprint of the semester. The
+team closed the carry-over tasks from Sprint~2 (SCRUM-81, SCRUM-84,
+SCRUM-91) and delivered the core \emph{Multi-State Choreography} workflow,
+frontend refactoring, the simulated NAO robot, backend LLM integration,
+idempotency protection, and documentation alignment. Detailed task-level
+information is available in the \sprintname{} progress report.
+
+
+% ==================================================
+% MEETINGS IN THE SPRINT
+% ==================================================
+
+\section{Meetings in the Sprint}
+
+\textbf{24 November 2026 -- team meeting (Microsoft Teams).}
+The team reported individual progress from Sprint~2 and distributed the
+upcoming tasks for \sprintname{}. To strengthen code quality and merge
+control on GitHub, the team introduced a code owner policy:
+\emph{R.~Gainetdinov} and \emph{A.~Tikhoblazhenko} were designated as code
+owners, and every pull request now requires two approvals---one from a code
+owner and one from another relevant team member.
+
+\textbf{27 November 2026 -- supervisor meeting (NAO robot laboratory).}
+The team reviewed progress on the \emph{Multi-State Choreography} epic with
+the supervisor. The discussion also covered the mandatory \emph{TP Cup 2027}
+application (due 30 November 2026 via UIS) and the need to define a clear
+research topic (\emph{predmet v\'yskumu}) for the project. Following this
+meeting, research-oriented tasks were assigned to \emph{R.~Gainetdinov}.
+
+\textbf{4 December 2026 -- supervisor meeting (NAO robot laboratory).}
+This was the final supervisor meeting of the winter semester. The team
+demonstrated the completed system and presented proposed directions for the
+research paper. The supervisor noted that the proposed research topic was
+not yet suitable and requested further literature research. Consequently,
+the research tasks (SCRUM-102 and SCRUM-114) remained in \emph{In Review}
+and will be reworked at the start of the summer semester.
+
+
+% ==================================================
+% COURSE OF THE MEETING
+% ==================================================
+
+\section{Course of the Meeting}
+
+The team reviewed the sprint outcome, examined the remaining four tasks,
+and discussed pull request workflow bottlenecks that occurred despite the
+new code owner rules.
+
+\subsection{What Went Well}
+
+\begin{itemize}
+    \item \textbf{High delivery on core features.} The team completed 28 of
+          32 tasks (77~SP), closing all key \emph{Multi-State Choreography}
+          and architecture tasks planned for the end of the winter semester.
+    \item \textbf{Code owner policy introduced.} Requiring both a code owner
+          and a relevant team member to approve each pull request improved
+          accountability and aligned the repository workflow with standard
+          industry practice.
+    \item \textbf{Documentation audit and consistency fixes.} The team
+          reviewed all published project documents for logical consistency
+          and corrected outdated or mismatched rules (SCRUM-85).
+\end{itemize}
+
+\subsection{What Was a Problem}
+
+\begin{itemize}
+    \item \textbf{Last-minute task execution and weekend bottlenecks.} Some
+          team members again started assigned tasks shortly before the
+          deadline and submitted pull requests over the weekend. Because
+          both code owners also have work commitments and cannot review
+          code outside working hours on short notice, merges stalled and
+          blocked dependent work.
+    \item \textbf{Research topic still unconfirmed.} Although initial
+          proposals were presented on 4 December, the supervisor requested
+          a revised research topic (\emph{predmet v\'yskumu}), leaving
+          SCRUM-102 and SCRUM-114 open in \emph{In Review} until the summer
+          semester.
+    \item \textbf{Late scope additions.} Most tasks in \sprintname{} were
+          added after 24 November, leaving Jira's baseline commitment at
+          only 10~SP and making the initial burndown guideline less
+          representative of the actual workload.
+\end{itemize}
+
+
+% ==================================================
+% IMPROVEMENTS
+% ==================================================
+
+\section{Changes for Sprint 4 (Summer Semester)}
+
+Based on the retrospective, the team agreed on the following practices for
+the start of the summer semester:
+
+\begin{itemize}
+    \item \textbf{Work on tasks during working days.} Team members will
+          spread task implementation across regular working days instead of
+          submitting pull requests at the last moment or on weekends,
+          allowing code owners to review changes on time.
+    \item \textbf{Two-day PR review window.} Open pull requests must be
+          reviewed within two working days so that review queues do not
+          accumulate and block downstream tasks.
+    \item \textbf{Finalize the research topic early.} Reworking SCRUM-102
+          and SCRUM-114 will be prioritized at the beginning of the summer
+          semester to confirm the research direction with the supervisor.
+    \item \textbf{Complete sprint planning before start.} All planned tasks
+          should be estimated and moved into the sprint prior to starting it
+          so that Jira velocity and burndown metrics remain accurate.
+\end{itemize}
+
+\end{document}
