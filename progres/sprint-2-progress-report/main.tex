@@ -1,0 +1,435 @@
+\documentclass[12pt,a4paper]{article}
+
+% ==================================================
+% 1. CONFIGURATION
+% ==================================================
+
+% Enable / disable title page
+\newif\ifshowtitlepage
+\showtitlepagetrue
+% \showtitlepagefalse
+
+% Document information
+\newcommand{\worktitle}{Sprint 2 Progress Report}
+\newcommand{\worksubtitle}{NAO Robot Exercise System}
+\newcommand{\teamname}{NAOMI}
+\newcommand{\subject}{NAO Robot Exercise System}
+
+\newcommand{\university}{Slovak University of Technology in Bratislava}
+\newcommand{\faculty}{Faculty of Informatics and Information Technologies}
+
+\newcommand{\academicyear}{2026/2027}
+\newcommand{\location}{Bratislava}
+\newcommand{\documentyear}{2026/2027}
+
+% Team leaders
+\newcommand{\leaderone}{Ing. Jakub Perdek, PhD.}
+\newcommand{\leadertwo}{doc. Ing. Fedor Lehocki, PhD.}
+
+% Team members
+\newcommand{\memberone}{Bc. Akhmadinurov Amal}
+\newcommand{\membertwo}{Bc. Danilov Denis}
+\newcommand{\memberthree}{Bc. Dmitriev Anton}
+\newcommand{\memberfour}{Bc. Gainetdinov Ruslan}
+\newcommand{\memberfive}{Bc. Kuzin Timofei}
+\newcommand{\membersix}{Bc. Tikhoblazhenko Alena}
+\newcommand{\memberseven}{Bc. Zimnitski Aliaksei}
+
+% Sprint information
+\newcommand{\sprintname}{Sprint 2}
+\newcommand{\sprintperiod}{9 November -- 24 November 2026}
+\newcommand{\statusdate}{24 November 2026}
+
+
+% ==================================================
+% 2. PACKAGES
+% ==================================================
+
+\usepackage[
+    a4paper,
+    top=3cm,
+    bottom=2.7cm,
+    left=2.8cm,
+    right=2.8cm,
+    headheight=45pt,
+    headsep=20pt
+]{geometry}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+
+\usepackage{graphicx}
+\graphicspath{{../../assets/}{assets/}}
+\usepackage[table]{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{lastpage}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{csquotes}
+
+% No bibliography in progress reports, so biblatex is not loaded.
+
+\usepackage[hidelinks]{hyperref}
+
+
+% ==================================================
+% 3. COLORS
+% ==================================================
+
+\definecolor{primary}{HTML}{000000}
+\definecolor{secondary}{HTML}{000000}
+\definecolor{muted}{HTML}{000000}
+\definecolor{linecolor}{HTML}{000000}
+\definecolor{naomiTableHeader}{HTML}{17445A}
+\definecolor{naomiTableStripe}{HTML}{EDF7FA}
+\definecolor{naomiTableRule}{HTML}{66BBD0}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+
+% ==================================================
+% 4. TYPOGRAPHY
+% ==================================================
+
+\setstretch{1.2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+
+\titleformat{\section}{\Large\bfseries\color{primary}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{primary}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{primary}}{\thesubsubsection}{0.8em}{}
+
+\titlespacing*{\section}{0pt}{20pt}{10pt}
+\titlespacing*{\subsection}{0pt}{14pt}{7pt}
+\titlespacing*{\subsubsection}{0pt}{12pt}{5pt}
+
+\captionsetup{font=small, labelfont=bf, justification=centering}
+
+
+% ==================================================
+% 5. HEADER AND FOOTER
+% ==================================================
+
+\newcommand{\naomiheaderfooter}{%
+    \fancyhf{}
+    \fancyhead[L]{\includegraphics[width=4cm,height=1.15cm,keepaspectratio]{horizontal.png}}
+    \fancyhead[R]{%
+        \begin{tabular}{r}
+            {\footnotesize\bfseries \worksubtitle}\\[3pt]
+            {\scriptsize Academic Year \academicyear}
+        \end{tabular}}
+    \fancyfoot[L]{{\scriptsize \teamname\enspace|\enspace\subject}}
+    \fancyfoot[R]{{\scriptsize \thepage\enspace/\enspace\pageref{LastPage}}}
+    \renewcommand{\headrulewidth}{0.7pt}
+    \renewcommand{\footrulewidth}{0.4pt}%
+}
+
+\pagestyle{fancy}
+\naomiheaderfooter
+\fancypagestyle{plain}{\naomiheaderfooter}
+
+
+% ==================================================
+% 6. TITLE PAGE
+% ==================================================
+
+\newcommand{\makemytitlepage}{
+    \begin{titlepage}
+        \thispagestyle{empty}
+        \centering
+
+        % University logo
+        \vspace*{0.3cm}
+        \includegraphics[width=6cm,height=5cm,keepaspectratio]{vertical.png}
+
+        \vspace{0.5cm}
+        {\large\bfseries \university\par}
+        \vspace{0.2cm}
+        {\normalsize \faculty\par}
+
+        % Project and document title
+        \vspace{1.7cm}
+        {\small\MakeUppercase{\worksubtitle}\par}
+        \vspace{0.5cm}
+        \begin{minipage}{0.95\textwidth}
+            \centering
+            {\fontsize{25}{32}\selectfont\bfseries \worktitle\par}
+        \end{minipage}
+
+        % Sprint period and author
+        \vspace{0.6cm}
+        {\normalsize \sprintperiod\par}
+
+        % Team information
+        \vfill
+        \begin{minipage}{0.9\textwidth}
+            \centering
+            \begin{minipage}[t]{0.46\linewidth}
+                \centering
+                {\normalsize\bfseries Team Leaders\par}
+                \vspace{0.25cm}
+                {\small
+                \leaderone\par
+                \leadertwo\par}
+            \end{minipage}%
+            \hfill
+            \begin{minipage}[t]{0.48\linewidth}
+                \centering
+                {\normalsize\bfseries Team Members\par}
+                \vspace{0.25cm}
+                {\small
+                \memberone\par
+                \membertwo\par
+                \memberthree\par
+                \memberfour\par
+                \memberfive\par
+                \membersix\par
+                \memberseven\par}
+            \end{minipage}
+        \end{minipage}
+
+        % Bottom information
+        \vfill
+        {\small \location\enspace\textbullet\enspace\academicyear\par}
+    \end{titlepage}
+}
+
+
+% ==================================================
+% 7. IMAGES
+% ==================================================
+
+% \imageplaceholder{Text}{Caption} -- until the screenshot is added
+\newcommand{\imageplaceholder}[2]{
+    \begin{figure}[H]
+        \centering
+        \begingroup
+        \setlength{\fboxsep}{0pt}
+        \fbox{
+            \begin{minipage}[c][5cm][c]{0.85\textwidth}
+                \centering
+                {\Large\bfseries IMAGE}
+                \vspace{0.3cm}
+
+                {\normalsize #1}
+            \end{minipage}
+        }
+        \endgroup
+        \caption{#2}
+    \end{figure}
+}
+
+% \documentimage{path}{caption}{label}
+\newcommand{\documentimage}[3]{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.85\textwidth,keepaspectratio]{#1}
+        \caption{#2}
+        \label{#3}
+    \end{figure}
+}
+
+
+% ==================================================
+% 8. TABLES
+% ==================================================
+
+\newenvironment{naomitable}[2]{%
+    \begin{table}[H]
+        \centering
+        \caption{#1}
+        \label{#2}
+        \begingroup
+        \small
+        \renewcommand{\arraystretch}{1.4}
+        \setlength{\tabcolsep}{6pt}
+        \rowcolors{2}{naomiTableStripe}{white}
+}{%
+        \endgroup
+    \end{table}
+}
+
+
+% ==================================================
+% 9. DOCUMENT
+% ==================================================
+
+\begin{document}
+
+% Title page; without it, a short heading is shown instead
+\ifshowtitlepage
+    \makemytitlepage
+\fi
+
+
+% ==================================================
+% SUMMARY
+% ==================================================
+
+\section{Summary}
+
+During \sprintname{} (\sprintperiod), the \teamname{} team committed to
+\textbf{72 story points} (rising to \textbf{76 story points} after scope
+changes) and completed \textbf{20 of 24 tasks} with \textbf{61 of 76 story
+points}. The remaining \textbf{4 tasks} (15 story points) were not closed
+before the end of the sprint and moved to Sprint~3: \textbf{SCRUM-64}
+(5~SP, still in \emph{To Do}), \textbf{SCRUM-81} (2~SP), \textbf{SCRUM-84}
+(3~SP), and \textbf{SCRUM-91} (5~SP). The last three were subsequently
+completed in Sprint~3.
+
+Unlike Sprint~1, tasks were estimated in story points before the sprint
+started, so the Jira velocity report now reflects both the planned
+commitment and the delivered work. \sprintname{} closed the two tasks
+carried over from Sprint~1 (SCRUM-55 and SCRUM-58) and focused on
+architecture improvements, testing, process documentation, and starting
+the core project epics. Key results included setting up offline tests and
+CI execution (SCRUM-74, SCRUM-75, SCRUM-99), implementing a retry pattern
+between microservices (SCRUM-72), switching to relative API URLs through
+nginx (SCRUM-79), unifying the frontend interface (SCRUM-104), configuring
+code owners and branch protection across repositories (SCRUM-82),
+clarifying the Testing status workflow (SCRUM-83), creating the lab safety
+and test record handbook (SCRUM-66), reading and logging joint temperature
+sensors (SCRUM-67), investigating ZMP-based balance (SCRUM-63), trimming
+uploaded videos into states (SCRUM-70), and designing the exercise state
+model with the supervisor (SCRUM-90).
+
+The tasks belonged to seven epics: \emph{Architecture Improvement},
+\emph{Development Environment Setup}, \emph{Project Management},
+\emph{Robot Stability and Fall Prevention}, \emph{Actuator Temperature},
+\emph{System Usability}, and \emph{Multi-State Choreography}.
+
+
+% ==================================================
+% TASK OVERVIEW
+% ==================================================
+
+\section{Task Overview}
+
+% Source: Jira sprint report of SCRUM Sprint 2.
+
+\begin{naomitable}{Tasks of \sprintname{} (status as of \statusdate)}{tab:tasks}
+    \scriptsize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\mbox\bgroup}p{1.6cm}<{\egroup} Y L{2.45cm} L{1.5cm} L{0.45cm} L{0.9cm}}
+        \rowcolor{naomiTableHeader}
+        \textcolor{white}{\bfseries Key} &
+        \textcolor{white}{\bfseries Task} &
+        \textcolor{white}{\bfseries Assignee} &
+        \textcolor{white}{\bfseries Status} &
+        \textcolor{white}{\bfseries SP} &
+        \textcolor{white}{\bfseries Sprint} \\
+        SCRUM-55 & Set up CI pipeline to build and push Docker images & R. Gainetdinov & Done & 5 & 1, 2 \\
+        SCRUM-58 & Simplify and document environment configuration & A. Zimnitski & Done & 3 & 1, 2 \\
+        SCRUM-62 & Write Sprint 1 progress report and retrospective & R. Gainetdinov & Done & 3 & 2 \\
+        SCRUM-63 & Investigate ZMP-based balance and existing implementations (ROS, NAOqi) & A. Akhmadinurov & Done & 3 & 2 \\
+        SCRUM-64 & Implement static stability check of target pose & Unassigned & To Do & 5 & 2, 3 \\
+        SCRUM-66 & Create robot lab safety and test record handbook & D. Danilov & Done & 5 & 2 \\
+        SCRUM-67 & Read and log joint temperature sensors during exercises & D. Danilov & Done & 3 & 2 \\
+        SCRUM-70 & Trim a video before it is processed into a state & A. Dmitriev & Done & 5 & 2 \\
+        SCRUM-72 & Implement retry pattern for calls between microservices & T. Kuzin & Done & 3 & 2 \\
+        SCRUM-74 & Write offline HTTP tests for naoRobotAPI, skeletonFinderAPI and translator & A. Zimnitski & Done & 5 & 2 \\
+        SCRUM-75 & Run Python tests in CI & A. Zimnitski & Done & 2 & 2 \\
+        SCRUM-76 & Remove remaining build artifacts from naoRobotAPI & A. Akhmadinurov & Done & 1 & 2 \\
+        SCRUM-77 & Update or remove the Makefile & D. Danilov & Done & 1 & 2 \\
+        SCRUM-79 & Use relative API URLs in the frontend through nginx & R. Gainetdinov & Done & 3 & 2 \\
+        SCRUM-81 & Unify pull request approval and merge rules & A. Tikhoblazhenko & Incomplete & 2 & 2, 3 \\
+        SCRUM-82 & Configure code owners and branch protection in all repositories & A. Tikhoblazhenko & Done & 2 & 2 \\
+        SCRUM-83 & Clarify the Testing status in the workflow & A. Zimnitski & Done & 2 & 2 \\
+        SCRUM-84 & Document the team's Scrumban process in Backlog Management Methodology & A. Tikhoblazhenko & Incomplete & 3 & 2, 3 \\
+        SCRUM-87 & Update website roadmap for winter and summer semester & A. Dmitriev & Done & 3 & 2 \\
+        SCRUM-90 & Design the state model of an exercise and confirm it with the supervisor & R. Gainetdinov & Done & 3 & 2 \\
+        SCRUM-91 & Store states and transitions of an exercise in exerciseConfigService & T. Kuzin & Incomplete & 5 & 2, 3 \\
+        SCRUM-98 & Add multi-state choreography to the project description and goals & A. Zimnitski & Done & 1 & 2 \\
+        SCRUM-99 & Write offline tests for exerciseConfigService and voiceCommandAPI & A. Zimnitski & Done & 3 & 2 \\
+        SCRUM-104 & Improve and unify the frontend interface & A. Dmitriev & Done & 5 & 2 \\
+        \arrayrulecolor{naomiTableRule}\bottomrule[1pt]
+    \end{tabularx}
+\end{naomitable}
+
+
+\subsection{Scope Changes}
+
+\sprintname{} started on 9 November with \textbf{72 story points} committed.
+During the sprint, scope changes occurred on two dates, increasing the
+total commitment by \textbf{4 story points} to \textbf{76 story points}:
+
+\begin{itemize}
+    \item \textbf{14 November 2026:} Several \emph{Multi-State Choreography}
+          tasks were initially added and re-estimated during replanning
+          (SCRUM-68 was changed from 3 to 5~SP, then back to 3~SP, and
+          SCRUM-69 from 5 to 3~SP; SCRUM-90 through SCRUM-96, SCRUM-98,
+          and SCRUM-99 were added). On the same day, tasks that were
+          deferred to later sprints were removed from \sprintname{}:
+          SCRUM-68, SCRUM-69, SCRUM-73, SCRUM-92, SCRUM-93, SCRUM-94,
+          SCRUM-95, and SCRUM-96.
+    \item \textbf{21 November 2026:} SCRUM-104 (\emph{Improve and unify
+          the frontend interface}, 5~SP) was added to the sprint.
+\end{itemize}
+
+
+% ==================================================
+% TEAM PERFORMANCE
+% ==================================================
+
+\section{Team Performance}
+
+In \sprintname{}, the team committed to \textbf{72 story points}
+(76 story points after scope changes) and completed \textbf{61 story points}.
+
+\documentimage
+    {velocity.png}
+    {Velocity report after \sprintname{}}
+    {fig:velocity}
+
+Unlike Sprint~1 (where commitment showed as 0 due to late estimation),
+\sprintname{} is the first sprint with a proper baseline commitment
+(72 story points). Completing 61 story points shows strong delivery
+capacity across the team.
+
+\documentimage
+    {burndown.png}
+    {Sprint burndown chart of \sprintname{} (story points)}
+    {fig:burndown}
+
+The burndown chart starts at 72 story points on 9 November and gradually
+declines to about 64 story points by 12 November. On 14 November, a sharp
+spike reaches nearly 98 story points during the scope reorganization
+described in Section~2.1, before dropping back to around 55--58 story
+points by 15 November once deferred tasks were removed. From 17 November
+to 22 November, remaining work steadily decreased (with a small bump on
+21 November when SCRUM-104 was added), closing the sprint with
+\textbf{15 story points} remaining on 24 November (SCRUM-64, SCRUM-81,
+SCRUM-84, and SCRUM-91).
+
+
+% ==================================================
+% CUMULATIVE FLOW
+% ==================================================
+
+\section{Cumulative Flow}
+
+The cumulative flow diagram covers \sprintname{} (9 November -- 24 November).
+It counts all work items of the project, including epics.
+
+\documentimage
+    {cumulative-flow.png}
+    {Cumulative flow diagram for \sprintname{}}
+    {fig:cfd}
+
+The green area (Done) grew steadily from about 43 to about 60 work items
+over the sprint. The purple area (To Do) rose noticeably on 14 November
+when new tasks were added, and again on 22--23 November during the planning
+of Sprint~3. The In Progress (cyan) band expanded around 14--15 November and
+remained stable until the end of the sprint. The In Review (blue) and
+Testing (yellow) bands remained narrow throughout, indicating that tasks
+continued to move toward completion without major review bottlenecks.
+
+
+\end{document}
